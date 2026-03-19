@@ -1,32 +1,35 @@
-from fastapi import FastAPI
-from ai import get_ai_response
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
 @app.get("/")
 def home():
-    return {"message": "Hello World"}
-from fastapi import FastAPI
+    return {"message": "API is running"}
 
-app = FastAPI()
-
-@app.get("/")
-def home():
-    return {"message": "Hello World"}
-
-@app.get("/test")
-def test():
-    return {"message": "API is working"}
 @app.get("/analyze/{sector}")
-def analyze(sector: str):
-    prompt = f"Give market analysis for {sector} sector in India with trends, opportunities and risks"
-    
-    result = get_ai_response(prompt)
-    
-    return {
-        "sector": sector,
-        "analysis": result
-    }
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+def analyze_sector(sector: str):
+
+    if not sector.isalpha():
+        raise HTTPException(status_code=400, detail="Invalid sector name")
+
+    report = f"""
+# Market Analysis Report: {sector.capitalize()}
+
+## Overview
+The {sector} sector in India is growing steadily.
+
+## Trends
+- Increasing demand
+- Government support
+- Rising investments
+
+## Opportunities
+- Expansion into new markets
+- Export potential
+
+## Risks
+- Competition
+- Regulations
+"""
+
+    return {"report": report}
